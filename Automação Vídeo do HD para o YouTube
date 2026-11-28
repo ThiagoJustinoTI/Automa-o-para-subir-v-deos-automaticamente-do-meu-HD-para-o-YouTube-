@@ -1,0 +1,65 @@
+import os
+import shutil
+import webbrowser
+import time
+
+# Caminhos das pastas no seu computador
+PASTA_ORIGEM = r"C:\Users\G7\Videos\Muay Thay"
+PASTA_ENVIADOS = r"C:\Users\G7\Videos\Muay Thay\Enviados"
+
+print("--- ROBÔ DE UPLOAD DO SOBREVITALISMO INICIADO ---")
+
+# Verifica se a pasta de origem existe
+if os.path.exists(PASTA_ORIGEM):
+    if not os.path.exists(PASTA_ENVIADOS):
+        os.makedirs(PASTA_ENVIADOS)
+        print("Pasta de backup 'Enviados' criada com sucesso.")
+
+    arquivos = os.listdir(PASTA_ORIGEM)
+    
+    # Filtra apenas os formatos de vídeo válidos
+    videos = [
+        f for f in arquivos 
+        if f.lower().endswith((".mp4", ".mov", ".avi", ".mkv")) 
+        and os.path.isfile(os.path.join(PASTA_ORIGEM, f))
+    ]
+    
+    if not videos:
+        print("Nenhum vídeo encontrado para processar.")
+        exit()
+    
+    # Processa 1 vídeo por vez para segurança total
+    TAMANHO_LOTE = 1
+    lote_atual = videos[:TAMANHO_LOTE]
+    video_atual = lote_atual[0]
+    
+    caminho_antigo = os.path.join(PASTA_ORIGEM, video_atual)
+    caminho_novo = os.path.join(PASTA_ENVIADOS, video_atual)
+    
+    print(f"\nProcessando o vídeo da vez: {video_atual}")
+    
+    # Copia o caminho exato do arquivo para a memória do Windows (Área de Transferência)
+    # Assim, quando o YouTube pedir o arquivo, basta você apertar Ctrl+V!
+    import subprocess
+    def copiar_caminho(caminho):
+        cmd = f'echo {caminho}| clip'
+        subprocess.check_call(cmd, shell=True)
+    
+    copiar_caminho(caminho_antigo)
+    print(f">> O caminho do vídeo '{video_atual}' foi copiado para a memória (Ctrl+V)!")
+
+    # Abre o YouTube Studio direto na página do canal
+    print("Abrindo o painel do YouTube Studio...")
+    webbrowser.open("https://studio.youtube.com/channel/UCXANOkojddLpzPyDLyr7OYg/content?d=ud")
+    
+    # Aguarda alguns segundos para você ver a tela abrir
+    time.sleep(3)
+    
+    # Move o arquivo para a pasta 'Enviados' limpando o HD com segurança
+    shutil.move(caminho_antigo, caminho_novo)
+    
+    print(f"\n--- VÍDEO MOVIDO COM SUCESSO PARA A PASTA 'ENVIADOS'! ---")
+    print(f"Faltam {len(videos) - 1} vídeos na fila principal do HD.")
+    print("\nDICA: Na janela do YouTube, clique em 'Selecionar arquivos' e aperte Ctrl+V para colar o vídeo instantaneamente!")
+else:
+    print(f"A pasta '{PASTA_ORIGEM}' não foi encontrada.")
